@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Api Spotify")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+02dc80f648ae9e9dc90293d80f244c2a5e33c2fa")]
 [assembly: System.Reflection.AssemblyProductAttribute("Api Spotify")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Api Spotify")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

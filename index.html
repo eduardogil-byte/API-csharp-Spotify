@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Teste API Músicas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #121212;
+            color: white;
+        }
+
+        h1 {
+            color: #1DB954;
+        }
+
+        input,
+        button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #1DB954;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #17a84a;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .delete {
+            background: #d9534f;
+        }
+
+        .edit {
+            background: #0275d8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Teste API de Músicas</h1>
+
+        <h2>Cadastrar música</h2>
+
+        <input type="text" id="titulo" placeholder="Título da música">
+        <input type="text" id="artista" placeholder="Artista">
+        <input type="file" id="arquivo">
+
+        <button onclick="cadastrarMusica()">Cadastrar</button>
+
+        <hr>
+
+        <h2>Músicas cadastradas</h2>
+
+        <button onclick="listarMusicas()">Atualizar lista</button>
+
+        <div id="listaMusicas"></div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5039/api/Musicas";
+        const BASE_URL = "http://localhost:5039/";
+
+        async function cadastrarMusica() {
+            const titulo = document.getElementById("titulo").value;
+            const artista = document.getElementById("artista").value;
+            const arquivo = document.getElementById("arquivo").files[0];
+
+            if (!titulo || !artista || !arquivo) {
+                alert("Preencha título, artista e selecione um arquivo.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("titulo", titulo);
+            formData.append("artista", artista);
+            formData.append("arquivo", arquivo);
+
+            try {
+                const resposta = await fetch(API_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!resposta.ok) {
+                    const erro = await resposta.text();
+                    alert("Erro: " + erro);
+                    return;
+                }
+
+                alert("Música cadastrada com sucesso!");
+
+                document.getElementById("titulo").value = "";
+                document.getElementById("artista").value = "";
+                document.getElementById("arquivo").value = "";
+
+                listarMusicas();
+
+            } catch (erro) {
+                console.error(erro);
+                alert("Erro ao cadastrar música.");
+            }
+        }
+
+        async function listarMusicas() {
+            const lista = document.getElementById("listaMusicas");
+            lista.innerHTML = "Carregando...";
+
+            try {
+                const resposta = await fetch(API_URL);
+                const musicas = await resposta.json();
+
+                lista.innerHTML = "";
+
+                if (musicas.length === 0) {
+                    lista.innerHTML = "<p>Nenhuma música cadastrada.</p>";
+                    return;
+                }
+
+                musicas.forEach(musica => {
+                    const card = document.createElement("div");
+                    card.className = "card";
+
+                    const audioUrl = `${BASE_URL}/uploads/musicas/${musica.nomeArquivo}`;
+
+                    card.innerHTML = `
+            <h3>${musica.titulo}</h3>
+            <p><strong>Artista:</strong> ${musica.artista}</p>
+
+            <audio controls>
+              <source src="${audioUrl}">
+              Seu navegador não suporta áudio.
+            </audio>
+
+            <br><br>
+
+            <button class="edit" onclick="editarMusica(${musica.id}, '${musica.titulo}', '${musica.artista}')">
+              Editar
+            </button>
+
+            <button class="delete" onclick="deletarMusica(${musica.id})">
+              Deletar
+            </button>
+          `;
+
+                    lista.appendChild(card);
+                });
+
+            } catch (erro) {
+                console.error(erro);
+                lista.innerHTML = "Erro ao carregar músicas.";
+            }
+        }
+
+        async function deletarMusica(id) {
+            const confirmar = confirm("Tem certeza que deseja deletar essa música?");
+
+            if (!confirmar) return;
+
+            try {
+                const resposta = await fetch(`${API_URL}/${id}`, {
+                    method: "DELETE"
+                });
+
+                if (!resposta.ok) {
+                    alert("Erro ao deletar música.");
+                    return;
+                }
+
+                alert("Música deletada.");
+                listarMusicas();
+
+            } catch (erro) {
+                console.error(erro);
+                alert("Erro ao deletar música.");
+            }
+        }
+
+        async function editarMusica(id, tituloAtual, artistaAtual) {
+            const novoTitulo = prompt("Novo título:", tituloAtual);
+            const novoArtista = prompt("Novo artista:", artistaAtual);
+
+            if (!novoTitulo || !novoArtista) {
+                alert("Título e artista são obrigatórios.");
+                return;
+            }
+
+            const dados = {
+                titulo: novoTitulo,
+                artista: novoArtista
+            };
+
+            try {
+                const resposta = await fetch(`${API_URL}/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                if (!resposta.ok) {
+                    alert("Erro ao editar música.");
+                    return;
+                }
+
+                alert("Música editada.");
+                listarMusicas();
+
+            } catch (erro) {
+                console.error(erro);
+                alert("Erro ao editar música.");
+            }
+        }
+
+        listarMusicas();
+    </script>
+</body>
+
+</html>
